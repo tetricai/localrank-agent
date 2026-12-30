@@ -4,7 +4,11 @@
 
 [Read the sample audit](examples/report.md) · [Inspect the sample HTML](examples/bakery.html) · [See the scoring rules](src/localrank/audit.py)
 
-A Python CLI for developers and local marketers. Run 11 checks against one page, export Markdown for a client or JSON for a workflow, and optionally ask a language model to review the copy. The checklist runs without an API key.
+Run 11 local SEO checks, pick a business goal and get up to three tasks with verification steps. Export Markdown, JSON or an interactive HTML report. The checks and rule-based planner work without an API key.
+
+![LocalRank dashboard for a fictional bakery with conflicting phone numbers](examples/dashboard.png)
+
+[Download the offline HTML demo](https://raw.githubusercontent.com/tetricai/localrank-agent/main/examples/report.html) and open it in a browser. The example includes a draft generated locally with Qwen2.5 1.5B Instruct.
 
 ## Run the demo
 
@@ -16,8 +20,10 @@ cd localrank-agent
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
-localrank audit --file examples/bakery.html
+localrank audit --file examples/bakery.html --html -o audit.html
 ```
+
+Open `audit.html` in a browser. Expand tasks, filter the evidence or print the complete report to PDF. Completion marks last for this session only. Rerun the audit after making changes.
 
 The fictional Juniper Bakery scores **75/100**. Its call link ends in 0109 while its JSON-LD number ends in 0100. Its page also lacks a meta description and a canonical link. Fix all three in a copy of the fixture and rerun the command to see 100/100.
 
@@ -47,16 +53,39 @@ Output goes to stdout by default. The CLI refuses to overwrite an existing outpu
 
 The score adds the weights of passed checks. The weights reflect this project's priorities. Use the evidence to decide which changes apply to the business. A perfect score does not predict rankings.
 
-## Optional AI copy review
+## Plan the next three tasks
 
-Use a local or hosted OpenAI-compatible Chat Completions endpoint. The default base URL is `http://127.0.0.1:11434/v1`. Start your own model server first and replace the model name below. Hosted endpoints require HTTPS. Set `LOCALRANK_API_KEY` in your environment if required.
+Use `--goal calls`, `--goal visits` or `--goal visibility` to prioritize phone leads, store visits or search visibility. Both `--plan` and `--html` default to calls.
 
 ```sh
-export LOCALRANK_BASE_URL=http://127.0.0.1:11434/v1
-localrank audit --file examples/bakery.html --model your-model
+localrank audit --file examples/bakery.html --goal visits --json
+localrank audit --file examples/bakery.html --goal visibility
 ```
 
-Only `--model` enables this request. The endpoint receives the page title, H1, description, a text excerpt of up to 1,800 characters, the target city and the names of failed checks. These fields can contain contact details. Use a trusted endpoint and review its suggestions before publishing. The model cannot change the score. An unavailable model produces a warning alongside the audit.
+1. Python scores the page and identifies failed checks. A clean audit skips model calls.
+2. If a model is supplied, it ranks failed check IDs for the goal. The planner rejects duplicate, unknown and passed IDs. Goal rules fill empty slots and put direct blockers first. For example, a phone mismatch takes priority for calls.
+3. The planner attaches a verification step to each task. If a title, heading or snippet is selected, it can request one draft for human review. The budget is two model calls per plan.
+4. A failed planning call falls back to local rules with a warning. A failed draft leaves the task list intact. The agent cannot change scores or edit websites.
+
+## Run a model locally on Apple silicon
+
+The optional MLX backend runs in the CLI process. Allow about 900 MB for the model download on first use, plus Python dependencies. After caching the weights, set `HF_HUB_OFFLINE=1` for fully offline runs on saved HTML.
+
+```sh
+python -m pip install '.[apple]'
+localrank audit --file examples/bakery.html --goal calls --html \
+  --model mlx:mlx-community/Qwen2.5-1.5B-Instruct-4bit -o ai-audit.html
+```
+
+## Use a Chat Completions endpoint
+
+Set `LOCALRANK_BASE_URL` to a trusted OpenAI-compatible service. The default is `http://127.0.0.1:11434/v1`. Hosted endpoints require HTTPS. Set `LOCALRANK_API_KEY` in your environment if required.
+
+```sh
+localrank audit --file examples/bakery.html --model your-model --goal calls --json
+```
+
+Only `--model` enables inference. Planning sends the goal and failed check IDs and names. Drafting also sends the page title, H1, description, a text excerpt of up to 1,800 characters and the target city. These can contain contact details. Without planning flags, `--model` requests the original standalone copy review using those content fields and failed check names. Verify all drafts before publishing.
 
 ## Scope and limitations
 

@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 import requests
 
+from .agent import GOALS, plan
 from .audit import analyze
 from .http import MAX_BYTES, fetch
 from .review import review
@@ -42,10 +43,32 @@ def markdown(report):
         ("city", "Target location"),
     ]:
         lines.append(f"- **{label}** · {safe(biz[key]) or 'Unconfirmed'}")
-    lines += ["", "## What to check first", ""]
+    if "plan" in report:
+        work = report["plan"]
+        lines += ["", f"## Action plan · {work['goal']} ({work['planner']})", ""]
+        for i, task in enumerate(work["tasks"], 1):
+            lines.extend(
+                [
+                    f"{i}. **{task['check']}** · {safe(task['action'], 480)}",
+                    f"   - Verify · {safe(task['verify'])}",
+                ]
+            )
+            if "draft" in task:
+                lines.append(f"   - AI draft for review · {safe(task['draft'], 600)}")
+        if not work["tasks"]:
+            lines.append("No failed checks to schedule.")
+        if "warning" in work:
+            lines.extend(["", work["warning"]])
+        lines += ["", "## Other findings", ""]
+        names = {t["check"] for t in work["tasks"]}
+        gaps = [c for c in gaps if c["name"] not in names]
+        if not gaps:
+            lines.append("No other failed checks.")
+    else:
+        lines += ["", "## What to check first", ""]
     for i, c in enumerate(gaps, 1):
         lines.append(f"{i}. **{c['name']}** · {safe(c['fix'], 480)}")
-    if not gaps:
+    if not gaps and "plan" not in report:
         lines.append(
             "All checks passed. Verify the business details against your current listing."
         )
@@ -85,8 +108,24 @@ def main(argv=None):
     source.add_argument("url", nargs="?", help="Public HTTP(S) page")
     source.add_argument("--file", type=Path, help="Saved HTML for an offline audit")
     audit.add_argument("--city", default="", help="Override the target city")
-    audit.add_argument("--model", help="Enable AI review via LOCALRANK_BASE_URL")
     audit.add_argument(
+        "--model", help="Use a Chat Completions model or mlx:REPO for local inference"
+    )
+    audit.add_argument(
+        "--plan",
+        action="store_true",
+        help="Prioritize up to three tasks for the selected goal",
+    )
+    audit.add_argument(
+        "--goal", choices=GOALS, help="Select a goal and enable planning"
+    )
+    formats = audit.add_mutually_exclusive_group()
+    formats.add_argument(
+        "--html",
+        action="store_true",
+        help="Build an interactive offline report with a plan",
+    )
+    formats.add_argument(
         "--json", action="store_true", help="Produce machine-readable JSON"
     )
     audit.add_argument("-o", "--output", type=Path, help="Create a new report file")
@@ -96,6 +135,8 @@ def main(argv=None):
         help="Allow HTTPS hostnames on a local 198.18.0.0/15 fake-DNS proxy",
     )
     args = parser.parse_args(argv)
+    if args.output and args.output.exists():
+        parser.exit(1, "Output file already exists. Choose a new path.\n")
     try:
         if args.file:
             with args.file.open("rb") as f:
@@ -107,7 +148,11 @@ def main(argv=None):
             data, url, charset = fetch(args.url, args.proxy_dns)
             url = urlsplit(url)._replace(query="", fragment="").geturl()
         report = analyze(data, url, args.city, charset)
-        if args.model:
+        if args.plan or args.goal or args.html:
+            report["plan"] = plan(report, args.goal or "calls", args.model)
+            if "warning" in report["plan"]:
+                print(report["plan"]["warning"], file=sys.stderr)
+        elif args.model:
             try:
                 report["review"] = review(report, args.model)
             except (requests.RequestException, ValueError):
@@ -116,11 +161,14 @@ def main(argv=None):
                 )
                 print(report["warning"], file=sys.stderr)
         report.pop("content")
-        output = (
-            json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-            if args.json
-            else markdown(report)
-        )
+        if args.html:
+            from .dashboard import render
+
+            output = render(report)
+        elif args.json:
+            output = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+        else:
+            output = markdown(report)
         if args.output:
             with args.output.open("x", encoding="utf-8") as out:
                 out.write(output)
