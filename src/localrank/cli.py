@@ -12,6 +12,7 @@ import requests
 
 from .agent import GOALS, plan
 from .audit import analyze
+from .compare import enrich
 from .http import MAX_BYTES, fetch
 from .review import review
 
@@ -95,6 +96,33 @@ def markdown(report):
         ]
     if "warning" in report:
         lines += ["", report["warning"]]
+    if "comparison" in report:
+        comp = report["comparison"]
+        lines += ["", "## Competitor comparison", ""]
+        if comp["demo"]:
+            lines.append("Fictional sample businesses.")
+        for peer in comp["peers"]:
+            lines.append(
+                f"- **{safe(peer['name'])}** · {peer['score']}/100 ({peer['delta']:+d} vs your page) · {safe(peer['url'])}"
+            )
+        for gap in comp["gaps"]:
+            lines.append(
+                f"- {gap['check']} · {gap['peers']} of {len(comp['peers'])} competitors passed. {safe(gap['fix'])}"
+            )
+        if comp["strengths"]:
+            lines.append("- Only your page passed · " + ", ".join(comp["strengths"]))
+        for skip in comp["skipped"]:
+            lines.append(f"- Skipped {safe(skip['url'])} · {skip['reason']}")
+    if "listing" in report:
+        listing = report["listing"]
+        lines += ["", "## Google listing · " + listing["source"], ""]
+        if "warning" in listing:
+            lines.append(listing["warning"])
+        for row in listing["rows"]:
+            lines.append(
+                f"- **{row['field']}** · {row['status']} · Website {safe(row['site']) or '—'} · Listing {safe(row['listing']) or '—'}"
+            )
+        lines.extend(safe(credit) for credit in listing.get("credits", []))
     return "\n".join(lines) + "\n"
 
 
@@ -142,6 +170,22 @@ def main(argv=None):
         action="store_true",
         help="Allow HTTPS hostnames on a local 198.18.0.0/15 fake-DNS proxy",
     )
+    audit.add_argument(
+        "--compare",
+        action="append",
+        default=[],
+        metavar="URL",
+        help="Compare another site (up to three)",
+    )
+    listing = audit.add_mutually_exclusive_group()
+    listing.add_argument(
+        "--listing", type=Path, help="Google listing fields in a JSON file"
+    )
+    listing.add_argument(
+        "--place-id",
+        default="",
+        help="Explicit Google Places lookup with a server API key",
+    )
     args = parser.parse_args(argv)
     if args.command == "serve":
         from .web import serve
@@ -166,6 +210,10 @@ def main(argv=None):
             data, url, charset = fetch(args.url, args.proxy_dns)
             url = urlsplit(url)._replace(query="", fragment="").geturl()
         report = analyze(data, url, args.city, charset)
+        listing_data = (
+            json.loads(args.listing.read_text(encoding="utf-8")) if args.listing else {}
+        )
+        enrich(report, args.compare, listing_data, args.place_id, args.proxy_dns)
         if args.plan or args.goal or args.html:
             report["plan"] = plan(report, args.goal or "calls", args.model)
             if "warning" in report["plan"]:

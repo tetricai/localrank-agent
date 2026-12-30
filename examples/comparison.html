@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Juniper Bakery · LocalRank audit</title><style>
+*{box-sizing:border-box}
+:root{--ink:#162f2b;--muted:#526b65;--line:#dce5de;--green:#08674e;--lime:#d5f68a}
+body{margin:0;background:#f4f6f2;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+header{background:#103b32;color:white}
+.wrap{width:min(1120px,92%);margin:auto}
+nav,.row,.group,summary,.filters,.brand{display:flex;align-items:center;gap:12px}
+nav,.row,.group{justify-content:space-between}
+nav{height:72px}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.6px}
+.logo{display:flex;align-items:end;gap:3px;transform:skew(-10deg)}
+.logo i{background:var(--lime);width:6px;height:12px;border-radius:2px}
+.logo i+i{height:19px}.logo i:last-child{height:26px}
+button{font:inherit;font-weight:600;cursor:pointer;color:inherit;background:none;border:0;padding:8px 14px;border-radius:8px;font-size:13px}
+#print{background:var(--lime);color:var(--ink)}
+button:hover,summary:hover{filter:brightness(.93);text-decoration:underline}
+button:focus-visible,summary:focus-visible{outline:3px solid #ea9f35}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.045em;line-height:1.16;margin:6px 0}
+h2{font-size:21px;letter-spacing:-.6px}
+small,p,.muted,footer{color:var(--muted)}
+small{font-size:13px}
+.intro{margin:32px 0 25px}
+.kicker,th{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--green)}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px}
+section{padding:25px;background:white;border:1px solid var(--line);border-radius:18px;min-width:0}
+.facts{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.facts p{margin-top:12px;font-size:14px}.facts b{display:block;color:var(--ink)}
+.ring{margin:22px auto;position:relative;width:156px;height:156px;display:grid;place-items:center;text-align:center}
+.ring svg{position:absolute;width:100%;inset:0;transform:rotate(-90deg)}
+.ring b{display:block;font-size:50px;letter-spacing:-3px;line-height:1.1}
+.group{font-size:14px;margin:12px 0 5px}
+.track{height:7px;border-radius:6px;background:#e9efeb;overflow:hidden}
+.track div{background:#148061;height:100%;border-radius:6px}
+details{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:16px 0;font-weight:650;font-size:16px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';margin-left:auto;color:var(--muted);font-size:20px}
+details[open] summary:after{content:'−'}
+.number,.pill{font-size:12px;color:#94480c;background:#fff0d8;padding:4px 9px;border-radius:6px;white-space:nowrap;font-weight:600}
+.pill.ok{background:#e1f4e9;color:var(--green)}
+.plan>p{margin:4px 0 17px;font-size:14px}
+.task{padding:0 0 17px 44px;font-size:14px}
+.task p{margin-bottom:10px}
+label{display:inline-flex;align-items:center;gap:6px;color:var(--green);cursor:pointer;font-weight:600}
+input{width:16px;height:16px;margin:0;accent-color:var(--green)}
+details:has(input:checked) .number{background:#e1f4e9;color:var(--green)}
+aside{padding:13px 16px;background:#eff7ee;border-radius:10px;margin:12px 0}
+.notice{background:#fff0d8}
+.evidence{margin:20px auto}
+.filters{gap:3px;background:#f0f4ef;padding:4px;border-radius:11px}
+.filters button[aria-pressed=true]{background:var(--ink);color:white}
+table{border-spacing:0;width:100%;margin-top:18px;text-align:left;table-layout:fixed}
+th,td{padding:13px 8px}td{border-top:1px solid var(--line);font-size:14px}
+th:nth-child(1){width:24%}th:nth-child(2){width:17%}th:nth-child(3){width:12%}
+td:last-child{color:var(--muted)}
+footer{padding:0 0 32px;font-size:13px}
+@media(max-width:780px){
+.grid{grid-template-columns:1fr}.row{flex-wrap:wrap}section{padding:19px}
+.filters button{padding:7px 9px}.brand{font-size:17px}
+thead{display:none}tr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:15px 0}
+td{display:block;padding:0;border:none}td:first-child{margin-right:auto;font-weight:600}td:last-child{width:100%}
+.task{padding-left:0}.intro{margin:23px 0}nav{height:62px}
+}
+[hidden]{display:none}
+@media print{
+body,header{background:white;color:black}.wrap{width:100%}
+button,.filters{display:none}.grid{display:block}
+section,details,tr{break-inside:avoid}tr[hidden]{display:table-row}
+section{margin:10px 0;padding:14px}.ring{width:110px;height:110px}.ring b{font-size:32px}
+}
+
+.bench{margin-bottom:20px}
+.bench h2{margin-bottom:5px}
+.bench .hint{font-size:14px}
+.bars{margin:19px 0;display:grid;gap:15px}
+.compare-row{display:grid;grid-template-columns:minmax(120px,30%) 1fr 45px 65px;align-items:center;gap:13px}
+.compare-row strong{font-size:19px;text-align:right}
+.compare-row .track{height:12px}.compare-row .track div{background:#83bcb0}
+.compare-row:first-child .track div{background:#096749}
+.compare-row b,.compare-row small{display:block}
+.compare-row small{font-size:12px}
+.bench .delta{text-align:right;font-size:13px;color:var(--muted)}
+.bench summary{font-size:14px}
+.bench .matrix{overflow:auto}
+.bench .matrix table{margin:0 0 16px;table-layout:auto;min-width:520px}
+.bench .matrix th{width:auto}
+.bench .matrix td{color:var(--ink)}
+.listrow{display:grid;grid-template-columns:1fr 2fr 2fr 1fr;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+.listrow:last-child{border:0}.listrow span:last-child{justify-self:end}
+.listrow small{display:block;font-size:12px}
+@media(max-width:780px){
+.compare-row{grid-template-columns:1fr 40px 62px;gap:5px}
+.compare-row .track{grid-row:2;grid-column:1/-1;height:8px}
+.listrow{grid-template-columns:1fr 1fr}.listrow span:last-child{grid-column:2;grid-row:1}.listrow b{grid-column:1;grid-row:1}
+.bench .matrix thead{display:table-header-group}
+.bench .matrix tr{display:table-row}.bench .matrix td{display:table-cell;width:auto;padding:8px}
+}
+@media print{.bench{break-inside:auto}.bench .matrix{overflow:visible}.bench .matrix table{min-width:0}.bench td,.bench th{font-size:11px}}
+</style></head>
+<body><header><nav class="wrap"><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>LocalRank Agent</div>
+<button id="print">Print / Save PDF</button></nav></header>
+<main class="wrap"><div class="intro"><div class="kicker">Local SEO audit</div>
+<h1>Juniper Bakery</h1><p>Portland · bakery.html</p></div>
+<section class="bench"><h2>Competitor comparison</h2><p class="hint">Fictional sample · Each bar shows a page score out of 100. Differences are relative to your page.</p><div class="bars"><div class="compare-row"><div><b>Juniper Bakery</b><small>bakery.html</small></div>
+        <div class="track"><div style="width:75%"></div></div><strong>75</strong>
+        <span class="delta">Your page</span></div><div class="compare-row"><div><b>Clover Bakehouse</b><small>clover.html</small></div>
+        <div class="track"><div style="width:95%"></div></div><strong>95</strong>
+        <span class="delta">+20 pts</span></div><div class="compare-row"><div><b>Oak &amp; Rye</b><small>rye.html</small></div>
+        <div class="track"><div style="width:70%"></div></div><strong>70</strong>
+        <span class="delta">-5 pts</span></div></div><aside><b>Search snippet · 2 of 2 competitors passed</b><br>Draft a meta description with a service, location and next step.</aside><details><summary>Compare all 11 checks</summary><div class="matrix"><table><thead><tr><th>Check</th><th>Your page</th><th>Clover Bakehouse</th><th>Oak &amp; Rye</th></tr></thead><tbody><tr><td>Indexing directive</td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td></tr><tr><td>Business phone</td><td><span class="pill">Review</span></td><td><span class="pill ok">Pass</span></td><td><span class="pill">Review</span></td></tr><tr><td>Address or service area</td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td></tr><tr><td>Local relevance</td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td></tr><tr><td>Business identity</td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td></tr><tr><td>Local business markup</td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td><td><span class="pill">Review</span></td></tr><tr><td>Page title</td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td></tr><tr><td>Main heading</td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td></tr><tr><td>Search snippet</td><td><span class="pill">Review</span></td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td></tr><tr><td>Canonical link</td><td><span class="pill">Review</span></td><td><span class="pill">Review</span></td><td><span class="pill ok">Pass</span></td></tr><tr><td>Mobile viewport</td><td><span class="pill ok">Pass</span></td><td><span class="pill ok">Pass</span></td><td><span class="pill">Review</span></td></tr></tbody></table></div></details></section><section class="bench"><h2>Google listing check</h2><p class="hint">Fictional sample · 2 of 4 fields match. Missing data stays unverified. Review differences before making changes.</p><div class="listrow"><b>Business name</b>
+            <div><small>Website</small>Juniper Bakery</div>
+            <div><small>Listing</small>Juniper Bakery</div>
+            <span class="pill ok">Match</span></div><div class="listrow"><b>Phone</b>
+            <div><small>Website</small>+1 503 555 0100</div>
+            <div><small>Listing</small>+1 503 555 0109</div>
+            <span class="pill ">Review</span></div><div class="listrow"><b>Address or area</b>
+            <div><small>Website</small>12 Example Street, Portland, OR</div>
+            <div><small>Listing</small>12 Example Street, Portland, OR</div>
+            <span class="pill ok">Match</span></div><div class="listrow"><b>Website host</b>
+            <div><small>Website</small>—</div>
+            <div><small>Listing</small>—</div>
+            <span class="pill ">Unverified</span></div><aside>Check the official business details and any tracking numbers. Confirm that both sources refer to the same branch.</aside></section>
+<div class="grid"><section><div class="row"><h2>Page score</h2><small>8 of 11 passed</small></div>
+<div class="ring"><svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke-width="8">
+<circle cx="50" cy="50" r="45" stroke="#e9efeb"/>
+<circle cx="50" cy="50" r="45" stroke="#11785b" stroke-linecap="round" pathLength="100" stroke-dasharray="75 100"/></svg>
+<div><b>75</b><small>out of 100</small></div></div>
+<div class="group">Business details<b>3 / 4</b></div><div class="track"><div style="width:75.0%"></div></div><div class="group">Page content<b>3 / 4</b></div><div class="track"><div style="width:75.0%"></div></div><div class="group">Technical setup<b>2 / 3</b></div><div class="track"><div style="width:66.66666666666667%"></div></div>
+<div class="facts"><div class="kicker">Extracted details</div>
+<p>Phone detected<b>+1 503 555 0100</b></p>
+<p>Address or service area<b>12 Example Street, Portland, OR</b></p>
+</div></section>
+<section class="plan"><div class="row"><h2>Action plan</h2><small id="progress" aria-live="polite"></small></div>
+<p>More calls · AI + goal rules</p><details open>
+        <summary><span class="number">01</span>Business phone</summary>
+        <div class="task"><p>Compare the structured phone (+1 503 555 0100) with the call link (+15035550109). Verify country codes and tracking numbers.</p>
+        <p><b>Verify</b> · Test the call link on a phone and match the destination to the verified business number.</p>
+        <label><input type="checkbox" autocomplete="off">Mark complete</label></div></details><details open>
+        <summary><span class="number">02</span>Search snippet</summary>
+        <div class="task"><p>Draft a meta description with a service, location and next step.</p><aside><b>AI draft · verify before publishing</b><br>&quot;Fresh sourdough in Portland, call to reserve a loaf for pickup at Juniper Bakery.&quot;</aside>
+        <p><b>Verify</b> · Check the published description against the services offered and rerun the audit.</p>
+        <label><input type="checkbox" autocomplete="off">Mark complete</label></div></details><details >
+        <summary><span class="number">03</span>Canonical link</summary>
+        <div class="task"><p>Confirm the preferred page URL and add a canonical link.</p>
+        <p><b>Verify</b> · Confirm the preferred URL opens the correct page and matches the canonical tag.</p>
+        <label><input type="checkbox" autocomplete="off">Mark complete</label></div></details></section></div>
+<section class="evidence"><div class="row"><h2>Audit evidence</h2><div class="filters" role="group" aria-label="Filter checks">
+<button data-filter="all" aria-pressed="true">All 11</button>
+<button data-filter="review" aria-pressed="false">Review 3</button>
+<button data-filter="pass" aria-pressed="false">Passed 8</button></div></div>
+<table><thead><tr><th>Check</th><th>Status</th><th>Points</th><th>Evidence or next step</th></tr></thead>
+<tbody><tr data-status="pass"><td>Indexing directive</td>
+        <td><span class="pill ok">Passed</span></td>
+        <td>15/15</td><td>No noindex in robots or googlebot meta tags</td></tr><tr data-status="review"><td>Business phone</td>
+        <td><span class="pill ">Review</span></td>
+        <td>0/15</td><td>Compare the structured phone (+1 503 555 0100) with the call link (+15035550109). Verify country codes and tracking numbers.</td></tr><tr data-status="pass"><td>Address or service area</td>
+        <td><span class="pill ok">Passed</span></td>
+        <td>15/15</td><td>12 Example Street, Portland, OR</td></tr><tr data-status="pass"><td>Local relevance</td>
+        <td><span class="pill ok">Passed</span></td>
+        <td>10/10</td><td>Portland in title</td></tr><tr data-status="pass"><td>Business identity</td>
+        <td><span class="pill ok">Passed</span></td>
+        <td>10/10</td><td>Juniper Bakery</td></tr><tr data-status="pass"><td>Local business markup</td>
+        <td><span class="pill ok">Passed</span></td>
+        <td>10/10</td><td>Bakery</td></tr><tr data-status="pass"><td>Page title</td>
+        <td><span class="pill ok">Passed</span></td>
+        <td>5/5</td><td>Juniper Bakery | Portland</td></tr><tr data-status="pass"><td>Main heading</td>
+        <td><span class="pill ok">Passed</span></td>
+        <td>5/5</td><td>Fresh sourdough in Portland</td></tr><tr data-status="review"><td>Search snippet</td>
+        <td><span class="pill ">Review</span></td>
+        <td>0/5</td><td>Draft a meta description with a service, location and next step.</td></tr><tr data-status="review"><td>Canonical link</td>
+        <td><span class="pill ">Review</span></td>
+        <td>0/5</td><td>Confirm the preferred page URL and add a canonical link.</td></tr><tr data-status="pass"><td>Mobile viewport</td>
+        <td><span class="pill ok">Passed</span></td>
+        <td>5/5</td><td>width=device-width, initial-scale=1</td></tr></tbody></table></section>
+<footer>Points reflect this page’s HTML only. Task progress resets on reload. Rerun the audit after making changes to update the score.</footer></main>
+<script>
+const tasks = [...document.querySelectorAll('input[type=checkbox]')];
+function update(){
+  document.getElementById('progress').textContent = tasks.filter(t=>t.checked).length+' of '+tasks.length+' done';
+}
+tasks.forEach(t=>t.addEventListener('change',update));
+update();
+const filters = document.querySelectorAll('[data-filter]');
+filters.forEach(b=>b.addEventListener('click',()=>{
+  filters.forEach(f=>f.setAttribute('aria-pressed',String(f===b)));
+  document.querySelectorAll('.evidence tbody tr').forEach(r=>{
+    r.hidden = b.dataset.filter!=='all' && r.dataset.status!==b.dataset.filter;
+  });
+}));
+let closed=[];
+window.addEventListener('beforeprint',()=>{
+  closed=[...document.querySelectorAll('details:not([open])')];
+  closed.forEach(d=>d.open=true);
+});
+window.addEventListener('afterprint',()=>closed.forEach(d=>d.open=false));
+document.getElementById('print').onclick=()=>window.print();
+</script></body></html>

@@ -43,7 +43,7 @@ def fetch(url, proxy_dns=False):
         session.trust_env = False
         session.headers.update(
             {
-                "User-Agent": "LocalRankAgent/0.3",
+                "User-Agent": "LocalRankAgent/0.4",
                 "Accept": "text/html, application/xhtml+xml",
             }
         )

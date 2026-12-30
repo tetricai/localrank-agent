@@ -15,7 +15,7 @@
 <main class="wrap" id="home">
 <div class="intro">
 <h1>Local SEO audit<span>.</span></h1>
-<p>Find what’s missing from a business page and get a plan for what to fix first.</p>
+<p>Compare local competitors, check your Google listing and see what to fix first.</p>
 </div>
 <div class="panel">
 <form id="audit">
@@ -33,6 +33,10 @@
 <label><input type="radio" name="goal" value="visibility"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Visibility</label>
 </div>
 </fieldset>
+<div class="extras">
+<button type="button" id="peers">Competitor sites <span>+</span></button>
+<button type="button" id="listing">Google listing <span>+</span></button>
+</div>
 <div class="mode"><div><b>AI planning</b><small id="model">Checking model availability…</small></div>
 <label class="switch"><input aria-label="AI planning" type="checkbox" id="ai" disabled><span></span></label></div>
 <button id="start" class="primary" type="submit">Run audit <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
@@ -46,7 +50,7 @@
 <div class="sample" id="sample">
 <div class="eyebrow">SAMPLE AUDIT</div>
 <h2>Juniper Bakery</h2>
-<p>Portland, OR · Fictional business</p>
+<p>Portland, OR · Two fictional competitors</p>
 <button type="button" id="demo"><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></svg>Try sample audit</button>
 </div>
 <div class="sample" id="progress" hidden aria-live="polite">
@@ -56,7 +60,7 @@
 </div>
 </aside>
 </div>
-<div class="foot"><span>LocalRank Agent &nbsp; v0.3.0</span><span>One page per audit · No saved history</span></div>
+<div class="foot"><span>LocalRank Agent &nbsp; v0.4.0</span><span>Up to four pages · No saved history</span></div>
 </main>
 <div id="results" hidden>
 <div class="wrap actions">
@@ -67,9 +71,36 @@
 <details class="wrap" id="log"><summary id="summary"></summary><ol id="steps"></ol></details>
 <iframe sandbox="allow-scripts allow-modals" title="Full local SEO report" id="report"></iframe>
 </div>
+<dialog id="peerDialog">
+<form id="peerForm">
+<h2>Competitor sites</h2>
+<p>Compare up to three public pages in the same market. The target city applies to all sites when supplied.</p>
+<label>Competitor 1<input id="peer1" maxlength="2048" inputmode="url" placeholder="https://competitor.com"></label>
+<label>Competitor 2<input id="peer2" maxlength="2048" inputmode="url" placeholder="Optional"></label>
+<label>Competitor 3<input id="peer3" maxlength="2048" inputmode="url" placeholder="Optional"></label>
+<div class="buttons"><button type="button" class="cancel">Cancel</button><button type="submit">Save sites</button></div>
+</form>
+</dialog>
+<dialog id="listingDialog">
+<form id="listingForm">
+<h2>Google listing</h2>
+<p>Check your public Google Business Profile against your website. Leave unknown fields blank.</p>
+<label id="sourceRow" hidden>Source<select id="source"><option value="manual">Manual entry</option><option value="api">Google Maps · Place ID</option></select></label>
+<div id="manual">
+<label>Business name<input id="business" maxlength="500" placeholder="As it appears on Google"></label>
+<label>Phone<input id="phone" type="tel" maxlength="60" placeholder="Include country code"></label>
+<label>Address or service area<input id="address" maxlength="500" placeholder="Public business location"></label>
+<label>Website<input id="website" maxlength="500" inputmode="url" placeholder="https://yourbusiness.com"></label>
+<small id="keyHint">Manual entry works offline. Configure GOOGLE_PLACES_API_KEY on the server for live lookups.</small>
+</div>
+<div id="live" hidden><label>Google Place ID<input id="place" maxlength="255" placeholder="ChIJ…"></label>
+<small>Running the audit will request public details from Google Maps using your server key. Charges may apply.</small></div>
+<div class="buttons"><button type="button" class="cancel">Cancel</button><button type="submit">Save listing</button></div>
+</form>
+</dialog>
 <dialog id="guide"><button id="close" aria-label="Close">×</button>
 <h2>How it works</h2>
-<p>Enter a public business page or try the bakery sample. The agent reads the initial HTML of one page. It does not run the site’s scripts.</p>
+<p>Enter a public business page or try the bakery sample. The agent reads the initial HTML of one page. Add up to three competitor pages to compare the same checks. The agent does not run site scripts.</p>
 <p>Eleven checks cover business details, content and technical setup. The score measures evidence on the page, not search rankings.</p>
 <p>Choose a goal to get up to three actions. AI can rank issues and draft copy. Review suggestions before publishing. No changes are made to the site.</p>
 <p>Use the report filters to inspect evidence. Download a copy before leaving, or use Print / Save PDF inside the report.</p>

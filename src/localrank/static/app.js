@@ -16,6 +16,8 @@ function describeModel() {
 el('ai').onchange = describeModel;
 fetch('/config').then(res => res.json()).then(config => {
   mode = config.mode;
+  el('sourceRow').hidden = !config.places;
+  el('keyHint').hidden = Boolean(config.places);
   el('ai').disabled = mode === 'off';
   el('ai').checked = mode === 'local';
   describeModel();
@@ -26,8 +28,96 @@ el('help').onclick = () => el('guide').showModal();
 el('close').onclick = () => el('guide').close();
 el('url').oninput = () => el('url').setCustomValidity('');
 
+const peerFields = ['peer1','peer2','peer3'].map(el);
+const listingFields = {name:'business',phone:'phone',website:'website',address:'address'};
+let sites = [], listing = {}, placeID = '';
+function publicURL(value) {
+  const raw = value.trim();
+  const target = new URL(raw.includes('://') ? raw : 'https://'+raw);
+  if (!['http:','https:'].includes(target.protocol) || !target.hostname.includes('.') ||
+      target.username || target.password) throw new Error();
+  return target.href;
+}
+function markButton(id, text) {
+  const button = el(id);
+  button.querySelector('span').textContent = text || '+';
+  button.classList.toggle('added', Boolean(text));
+}
+document.querySelectorAll('.cancel').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog input').forEach(field=>field.oninput=()=>field.setCustomValidity(''));
+el('peers').onclick=()=>{
+  peerFields.forEach((input,i)=>{input.value=sites[i] || '';input.setCustomValidity('');});
+  el('peerDialog').showModal();
+};
+el('peerForm').onsubmit=e=>{
+  e.preventDefault();
+  const next = [];
+  for (const input of peerFields) {
+    if (!input.value.trim()) continue;
+    try {
+      const site=publicURL(input.value);
+      if (next.includes(site)) throw new Error();
+      next.push(site);
+    } catch {
+      input.setCustomValidity('Enter a distinct public website address.');
+      input.reportValidity();
+      return;
+    }
+  }
+  sites = next;
+  markButton('peers', sites.length);
+  el('peerDialog').close();
+};
+function showSource(){
+  el('manual').hidden=el('source').value==='api';
+  el('live').hidden=!el('manual').hidden;
+  el('place').setCustomValidity('');
+  el('website').setCustomValidity('');
+}
+el('source').onchange=showSource;
+el('listing').onclick=()=>{
+  for (const [key,id] of Object.entries(listingFields)) el(id).value=listing[key] || '';
+  el('place').value=placeID;
+  el('source').value=placeID?'api':'manual';
+  showSource();
+  el('listingDialog').showModal();
+};
+el('listingForm').onsubmit=e=>{
+  e.preventDefault();
+  const live=el('source').value==='api';
+  const next={};
+  const place=live ? el('place').value.trim() : '';
+  if (place && !/^[a-zA-Z0-9_-]{1,255}$/.test(place)){
+    el('place').setCustomValidity('Enter a Place ID, not a Maps URL.');
+    el('place').reportValidity();
+    return;
+  }
+  if (!live) {
+    for (const [key,id] of Object.entries(listingFields)) {
+      const val=el(id).value.trim();
+      if (val) next[key]=val;
+    }
+    if (next.website) {
+      try {next.website=publicURL(next.website);}
+      catch {
+        el('website').setCustomValidity('Enter a public website address.');
+        el('website').reportValidity();
+        return;
+      }
+    }
+  }
+  listing=next;
+  placeID=place;
+  markButton('listing', placeID?'API':Object.keys(listing).length);
+  el('listingDialog').close();
+};
+
 function progress(event, start) {
   if (event.error) throw new Error(event.error);
+  if (event.stage==='compare') {
+    items[1].textContent='Comparing site '+event.index+' of '+event.total;
+    return;
+  }
   const step = stages.indexOf(event.stage);
   if (step >= 0) {
     items.forEach((li,i) => li.className = i < step ? 'done' : i === step ? 'active' : '');
@@ -44,6 +134,8 @@ function progress(event, start) {
   for (const line of [
     '1. Read '+event.report.url,
     '2. '+items[1].textContent,
+    ...(event.report.comparison ? ['Compared '+event.report.comparison.peers.length+' sites · '+event.report.comparison.skipped.length+' skipped'] : []),
+    ...(event.report.listing ? ['Listing source · '+event.report.listing.source] : []),
     '3. '+items[2].textContent+' · Goal: '+work.goal,
     '4. Created HTML, Markdown and JSON reports'
   ]) {
@@ -66,11 +158,7 @@ async function run(demo) {
   let url = el('url').value.trim();
   if (!demo) {
     try {
-      if (!url.includes('://')) url = 'https://'+url;
-      const target = new URL(url);
-      if (!['http:','https:'].includes(target.protocol) || !target.hostname.includes('.') ||
-          target.username || target.password) throw new Error();
-      url = target.href;
+      url = publicURL(url);
     } catch {
       el('url').setCustomValidity('Enter a public website address, such as https://example.org');
       el('url').reportValidity();
@@ -81,6 +169,8 @@ async function run(demo) {
     url:demo ? '' : url, demo, city:el('city').value.trim(),
     goal:el('audit').elements.goal.value, ai:el('ai').checked
   };
+  if (demo) payload.sample_compare=true;
+  else Object.assign(payload,{sites,listing,place_id:placeID});
   const start = performance.now();
   busy = true;
   output = null;

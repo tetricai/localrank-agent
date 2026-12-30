@@ -2,6 +2,8 @@
 
 from html import escape
 
+from . import insights
+
 LABELS = {
     "calls": "More calls",
     "visits": "Store visits",
@@ -90,7 +92,7 @@ update();
 const filters = document.querySelectorAll('[data-filter]');
 filters.forEach(b=>b.addEventListener('click',()=>{
   filters.forEach(f=>f.setAttribute('aria-pressed',String(f===b)));
-  document.querySelectorAll('tbody tr').forEach(r=>{
+  document.querySelectorAll('.evidence tbody tr').forEach(r=>{
     r.hidden = b.dataset.filter!=='all' && r.dataset.status!==b.dataset.filter;
   });
 }));
@@ -160,11 +162,12 @@ def render(report):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>{name} · LocalRank audit</title><style>{STYLE}</style></head>
+<title>{name} · LocalRank audit</title><style>{STYLE}{insights.STYLE}</style></head>
 <body><header><nav class="wrap"><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>LocalRank Agent</div>
 <button id="print">Print / Save PDF</button></nav></header>
 <main class="wrap"><div class="intro"><div class="kicker">Local SEO audit</div>
 <h1>{name}</h1><p>{source}</p></div>
+{insights.insights(report)}
 <div class="grid"><section><div class="row"><h2>Page score</h2><small>{passed} of {len(checks)} passed</small></div>
 <div class="ring"><svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke-width="8">
 <circle cx="50" cy="50" r="45" stroke="#e9efeb"/>

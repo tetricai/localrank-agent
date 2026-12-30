@@ -1,6 +1,7 @@
 """Local-only web UI with per-request streaming progress and no audit storage."""
 
 import json
+import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -11,6 +12,7 @@ import requests
 from .agent import GOALS, plan
 from .audit import analyze
 from .cli import markdown
+from .compare import enrich, validate_options
 from .dashboard import render
 from .http import fetch
 
@@ -21,16 +23,37 @@ FILES = {
     "/app.js": ("app.js", "text/javascript"),
     "/map.svg": ("map.svg", "image/svg+xml"),
 }
-LIMIT = 8192
+LIMIT = 32768
 
 
 def validate(data, model):
-    if not isinstance(data, dict) or set(data) - {"url", "city", "goal", "demo", "ai"}:
+    if not isinstance(data, dict) or set(data) - {
+        "url",
+        "city",
+        "goal",
+        "demo",
+        "ai",
+        "sites",
+        "listing",
+        "place_id",
+        "sample_compare",
+    }:
         raise ValueError
     if not isinstance(data.get("demo", False), bool) or not isinstance(
         data.get("ai", False), bool
     ):
         raise TypeError
+    validate_options(
+        data.get("sites", []), data.get("listing", {}), data.get("place_id", "")
+    )
+    if not isinstance(data.get("sample_compare", False), bool) or (
+        data.get("sample_compare") and not data.get("demo")
+    ):
+        raise ValueError
+    if data.get("demo") and (
+        data.get("place_id") or data.get("listing") or data.get("sites")
+    ):
+        raise ValueError
     if data.get("ai") and not model:
         raise ValueError
     if not isinstance(data.get("goal"), str) or data["goal"] not in GOALS:
@@ -64,6 +87,15 @@ def run(data, model, proxy_dns, emit):
     emit(stage="audit")
     report = analyze(
         raw, url, "" if data.get("demo") else data.get("city", ""), charset
+    )
+    enrich(
+        report,
+        data.get("sites", []),
+        data.get("listing", {}),
+        data.get("place_id", ""),
+        proxy_dns,
+        demo=data.get("sample_compare", False),
+        progress=lambda index, total: emit(stage="compare", index=index, total=total),
     )
     emit(stage="plan", count=len(report["checks"]), score=report["score"])
     report["plan"] = plan(report, data["goal"], model if data.get("ai") else None)
@@ -120,7 +152,10 @@ class Handler(BaseHTTPRequestHandler):
                 if model
                 else "off"
             )
-            content = json.dumps({"mode": mode}).encode()
+            config = {"mode": mode}
+            if os.getenv("GOOGLE_PLACES_API_KEY"):
+                config["places"] = True
+            content = json.dumps(config).encode()
             mime = "application/json"
         elif self.path in FILES:
             path, mime = FILES[self.path]

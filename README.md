@@ -1,6 +1,6 @@
 # LocalRank Agent
 
-Run a local SEO audit in your browser. Enter a business website and choose **more calls**, **store visits** or **search visibility**. Watch the agent inspect the page, score 11 checks and turn the findings into up to three actions.
+Run a local SEO audit in your browser. Enter a business website and choose **more calls**, **store visits** or **search visibility**. Compare up to three competitor pages, check public Google listing details and turn 11 checks into up to three actions.
 
 ![LocalRank web app with a website form, business goal selector and bakery sample](examples/web-app.png)
 
@@ -19,11 +19,40 @@ python -m pip install .
 localrank serve
 ```
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765/) and select **Try sample audit**. This runs the checks on a bundled fictional bakery page. The default setup needs no AI key. To change ports, use `localrank serve --port 8766`. Press Ctrl+C to stop the server.
+Open [127.0.0.1:8765](http://127.0.0.1:8765/) and select **Try sample audit**. This compares three bundled fictional bakeries and checks a sample listing. It makes no Google requests. The default setup needs no AI key. To change ports, use `localrank serve --port 8766`. Press Ctrl+C to stop the server.
 
-For your own site, enter a public page, optionally specify the target city and select **Run audit**. The four stages reflect server events. Open **View run details** to see the completed steps. Download HTML, Markdown or JSON before starting another audit. The HTML report also offers printing and PDF export.
+For your own site, enter a public page, optionally specify the target city and select **Run audit**. The progress panel follows server events. Open **View run details** to see the completed steps. Download HTML, Markdown or JSON before starting another audit. The HTML report also offers printing and PDF export.
 
 The app binds to the loopback interface and runs one audit at a time. It keeps no audit history on disk. Use trusted URLs on your own machine. Do not expose the server through a tunnel or a public reverse proxy. The web app inherits the URL restrictions described below, including the optional `--proxy-dns` flag.
+
+## Compare websites
+
+Choose **Competitor sites**, enter up to three URLs for comparable business pages and save. Specify the target city for consistent results. Without one, the primary page’s detected city is used when available. Otherwise each page can use its own location.
+
+![Comparison report showing page scores, shared gaps and listing discrepancies](examples/comparison.png)
+
+[Download the fictional comparison report](https://raw.githubusercontent.com/tetricai/localrank-agent/main/examples/comparison.html) and open it locally. Juniper Bakery scores 75, Clover Bakehouse scores 95 and Oak & Rye scores 70. Expand **Compare all 11 checks** to see exactly where the pages differ.
+
+- Differences measure checklist points relative to the primary page. They do not measure Google rankings or traffic.
+- Competitors are supplied by the user. For each missed check, the report counts how many comparison pages passed. The top gap favors more competitors, then higher weight.
+- Failed pages are excluded. Pages with the same hostname and path after dropping www, trailing slashes, query and fragment count once. Use distinct paths for branch comparisons.
+- Competitor and listing data stay separate from the primary score and the AI prompts.
+
+```sh
+localrank audit https://example.org --city Portland --compare https://example.com --compare https://example.net --html -o comparison.html
+```
+
+## Check a Google listing
+
+Choose **Google listing** and enter the public name, phone, address or service area, and website. Empty fields remain unverified. The report compares normalized text, phone digits and website hostnames. If the website’s call link conflicts with structured data, review the number even if the listing matches one source. Check abbreviations, country codes and tracking numbers manually.
+
+For the CLI, use a JSON file with any of `name`, `phone`, `address` and `website`.
+
+```sh
+localrank audit --file examples/bakery.html --listing examples/listing.json
+```
+
+**Optional live lookup.** Set `GOOGLE_PLACES_API_KEY` in the server environment and restart the server. Select **Google Maps · Place ID** in the listing dialog and supply the exact Place ID for that branch, or use `--place-id` in the CLI. Each submitted lookup requests public details through [Google Place Details](https://developers.google.com/maps/documentation/places/web-service/place-details) and may incur charges. Check applicable terms before sharing reports. The server never sends the key to the browser. This feature does not access owner analytics or edit listings. If the lookup fails, the report keeps the website audit and shows a warning.
 
 ## Enable AI planning
 
@@ -112,7 +141,7 @@ Inference requires a configured model. Planning sends the goal and failed check 
 
 ## Scope and limitations
 
-- LocalRank reads the initial HTML of one public HTTP(S) URL or a saved file up to 2 MB. JavaScript rendering, HTTP indexing headers, Google Business Profile data and ranking measurements are outside this version.
+- LocalRank reads initial HTML, up to 2 MB per page. It supports one primary website or saved file plus three optional public competitor URLs. JavaScript rendering, HTTP indexing headers and ranking measurements are outside this version.
 - The first recognized local business takes precedence over Organization. Multiple locations, unsupported schema types, relative canonical links in offline files and phone extensions may require manual verification. The city check uses a case-insensitive substring.
 - Use trusted input URLs in a local terminal. DNS checks reject nonpublic addresses by default, including on redirects. They do not isolate untrusted clients. Avoid exposing the CLI directly as a public fetch service.
 - If your own VPN uses synthetic DNS addresses in `198.18.0.0/15`, add `--proxy-dns` for HTTPS hostnames.
