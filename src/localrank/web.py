@@ -15,9 +15,13 @@ from .cli import markdown
 from .compare import enrich, validate_options
 from .dashboard import render
 from .http import fetch
+from .leads import INDUSTRIES, search, validate_search
 
 STATIC = Path(__file__).with_name("static")
 FILES = {
+    "/leads": ("leads.html", "text/html"),
+    "/leads.css": ("leads.css", "text/css"),
+    "/leads.js": ("leads.js", "text/javascript"),
     "/": ("index.html", "text/html"),
     "/app.css": ("app.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
@@ -157,6 +161,9 @@ class Handler(BaseHTTPRequestHandler):
                 config["places"] = True
             content = json.dumps(config).encode()
             mime = "application/json"
+        elif self.path == "/industries":
+            content = json.dumps(list(INDUSTRIES)).encode()
+            mime = "application/json"
         elif self.path in FILES:
             path, mime = FILES[self.path]
             content = (STATIC / path).read_bytes()
@@ -170,7 +177,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.flush()
 
     def do_POST(self):
-        if self.path != "/audit":
+        if self.path not in ("/audit", "/leads"):
             return self.send_error(404)
         if (
             not self.local()
@@ -187,7 +194,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(413)
             self.connection.settimeout(10)
             data = json.loads(self.rfile.read(size))
-            validate(data, self.server.model)
+            if self.path == "/leads":
+                validate_search(data, self.server.model)
+            else:
+                validate(data, self.server.model)
         except (TypeError, ValueError, RecursionError, TimeoutError):
             return self.send_error(400)
         if not self.server.busy.acquire(blocking=False):
@@ -195,7 +205,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self.headers_for("application/x-ndjson")
             try:
-                run(data, self.server.model, self.server.proxy_dns, self.emit)
+                operation = search if self.path == "/leads" else run
+                operation(data, self.server.model, self.server.proxy_dns, self.emit)
             except requests.HTTPError as exc:
                 self.emit(
                     error=f"The website returned HTTP {exc.response.status_code}. Check the address or try another public page."

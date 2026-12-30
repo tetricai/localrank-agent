@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LocalRank Agent · Lead finder</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/leads.css">
+<script defer src="/leads.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>LocalRank Agent</div>
+<div class="links"><a class="nav-link" href="/">← Website audit</a><span class="status"><i></i>Local session</span></div>
+</div></header>
+<main class="wrap">
+<div class="intro"><h1>Lead finder<span>.</span></h1>
+<p>Find businesses with a website, check their local SEO and prepare an outreach draft.</p></div>
+<form id="search">
+<fieldset id="controls" disabled>
+<div class="fields">
+<label>Industry<select id="industry"></select></label>
+<label>City or town<input id="city" autocomplete="off" maxlength="100" placeholder="Los Angeles, CA" required></label>
+<label>Radius<select id="radius"><option value="3">3 km</option><option value="7" selected>7 km</option><option value="15">15 km</option></select></label>
+<label>Limit<select id="limit"><option>3</option><option>5</option><option>10</option></select></label>
+<button class="primary"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Find leads</button>
+</div>
+<div class="settings"><label class="check"><input type="checkbox" id="ai">AI prioritization</label>
+<small id="mode"></small><button type="button" id="sample">Try bakery sample →</button></div>
+</fieldset>
+</form>
+<div role="status" id="state" hidden></div>
+<div class="empty" id="empty">
+<div><div class="eyebrow">HOW IT WORKS</div><h2>From a city to a shortlist</h2>
+<p>We check one page per business and rank the findings by missed checklist points. Every draft is yours to review. Nothing is sent.</p></div>
+<div class="mapArt" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>
+<section id="results" hidden>
+<div class="resultsBar"><div><div class="eyebrow" id="meta"></div><h2 id="title"></h2><p id="stats"></p></div>
+<button id="download"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export CSV</button></div>
+<div class="workspace">
+<div class="list"><div class="listTop"><strong>Businesses</strong><span>Opportunity ↓</span></div><div id="rows"></div></div>
+<div class="detail"><div class="head"><h2 id="name"></h2><div id="source"></div></div>
+<div id="unverified" hidden></div>
+<div id="auditInfo">
+<div id="focus"></div><p id="finding"></p>
+<details><summary id="checks"></summary><div id="allGaps"></div><p id="fix"></p></details>
+<div class="draftHead"><b>Outreach draft</b><button id="copy">Copy draft</button></div>
+<label>Subject<input id="subject"></label>
+<label>Message<textarea id="body" rows="7"></textarea></label>
+<small>Verify the finding and add your signature. Edits are included in the CSV. Nothing is sent.</small>
+</div>
+</div></div>
+<p class="note">Opportunity = 100 − page score. Higher values mean more checklist points were missed. This does not predict buying intent. Unverified pages have no score or draft.</p>
+</section>
+<footer>LocalRank Agent · v0.5.0 <span>City search by <a href="https://photon.komoot.io/" target="_blank" rel="noreferrer">Photon</a> · Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a> · ODbL</span></footer>
+</main>
+</body></html>

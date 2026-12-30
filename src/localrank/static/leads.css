@@ -1,0 +1,67 @@
+.wrap{width:min(1140px,92%)}
+.intro{margin:32px 0 23px}
+h1{font-size:42px}
+form,.empty,.list,.detail{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px #24412505}
+form{padding:22px 26px}
+.fields{display:grid;grid-template-columns:1.25fr 1.7fr .72fr .6fr 1fr;gap:14px;align-items:end}
+label{display:block;min-width:0}
+input:not([type=checkbox]),select,textarea{border:1px solid #cbd9d1;border-radius:9px;background:#fff;display:block;width:100%;padding:0 12px;margin-top:6px;font:400 15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+input:not([type=checkbox]),select,.primary{height:46px}
+textarea{padding:10px 13px;resize:vertical;min-height:120px}
+.fields button{font-size:15px;white-space:nowrap}
+.settings,.check,.resultsBar,.listTop,.lead,.draftHead,.head,footer{display:flex;align-items:center;gap:12px}
+.settings{margin-top:18px;flex-wrap:wrap}
+.check{gap:7px;cursor:pointer}
+.check input{accent-color:var(--green);height:16px;width:16px;margin:0}
+#sample{margin-left:auto;color:var(--green)}
+#copy,#source a{font-size:13px;color:var(--green);font-weight:600}
+#copy:hover,#sample:hover{text-decoration:underline}
+#state{background:#e2f0e6;border-radius:12px;padding:15px 20px;margin:20px 0;overflow-wrap:anywhere}
+#state.error,#unverified{background:#fff2dc;color:#814317}
+.empty{display:grid;grid-template-columns:1.3fr 1fr;margin-top:26px;overflow:hidden}
+.empty>div:first-child{padding:46px}
+.empty h2{margin:8px 0}
+.mapArt{background:url('/map.svg') center/cover;position:relative}
+.mapArt i{position:absolute;top:42%;left:48%;width:24px;height:24px;border:4px solid white;border-radius:50%;background:var(--green);box-shadow:0 0 0 16px #10694e30}
+.mapArt i+i{top:70%;left:20%}.mapArt i:last-child{top:22%;left:75%}
+.resultsBar,.head,.draftHead,.listTop,footer{justify-content:space-between}
+.resultsBar{margin:28px 0 15px}
+h2{font-size:23px;line-height:1.25;overflow-wrap:anywhere}
+#title{margin:4px 0}#stats{font-size:14px}
+#download{background:#143c31;color:white;border-radius:10px;padding:12px 17px;white-space:nowrap}
+.workspace{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:18px}
+.list{overflow:hidden}.listTop{padding:16px 21px}
+.listTop span{font-size:13px;color:var(--muted)}
+.lead{width:100%;border-top:1px solid var(--line);padding:19px 20px;text-align:left;justify-content:space-between}
+.lead:hover{background:#f3faf4}
+.lead[aria-pressed=true]{background:#eaf5ea;box-shadow:inset 4px 0 var(--green)}
+.lead span:first-child{overflow-wrap:anywhere;font-size:16px;min-width:0}
+.lead small{font-weight:400;font-size:13px;margin-top:5px}
+.score{border-radius:9px;color:#175d49;background:#d7ecd9;min-width:44px;text-align:center;padding:8px;font-size:17px;font-variant-numeric:tabular-nums}
+.score.high{background:#ffedcb;color:#874b13}
+.detail{padding:22px 26px;overflow-wrap:anywhere}
+.head{align-items:baseline;flex-wrap:wrap;margin-bottom:14px}
+.head h2{margin:0}
+#source{display:flex;gap:13px}
+#focus{font-size:14px;font-weight:650;color:var(--green)}
+#finding,details{font-size:14px;margin-top:6px}
+summary{cursor:pointer;color:var(--green)}
+#allGaps,#fix{margin:8px 0}
+.draftHead{border-top:1px solid var(--line);margin:18px 0 8px;padding-top:15px;font-size:17px}
+.detail label{font-size:12px;font-weight:500;color:var(--muted);margin:10px 0}
+#unverified{padding:16px;border-radius:9px}
+.note,footer{margin:16px 0;font-size:13px;color:var(--muted)}
+footer{flex-wrap:wrap;padding:12px 0;font-size:12px}
+a{color:inherit}
+@media(max-width:900px){
+.fields{grid-template-columns:1fr 1fr}.fields button{grid-column:1/-1}
+.workspace{grid-template-columns:1fr}.list{max-height:340px;overflow-y:auto}
+.empty>div:first-child{padding:24px}
+}
+@media(max-width:560px){
+form,.detail{padding:16px}.empty{display:block}.mapArt{height:100px}
+.intro{margin:24px 0 18px}h1{font-size:36px}
+.fields label:nth-child(-n+2){grid-column:1/-1}
+.settings{display:grid;gap:8px}#sample{margin:5px 0 0;justify-content:start}
+.resultsBar{flex-wrap:wrap}#download{width:100%}.lead{padding:14px 16px}
+}

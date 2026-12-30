@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "localrank-agent"
-version = "0.4.0"
+version = "0.5.0"
 description = "Evidence-based local SEO audits with optional AI content review"
 readme = "README.md"
 requires-python = ">=3.11"

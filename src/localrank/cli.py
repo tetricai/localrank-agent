@@ -14,6 +14,7 @@ from .agent import GOALS, plan
 from .audit import analyze
 from .compare import enrich
 from .http import MAX_BYTES, fetch
+from .leads import INDUSTRIES, csv_text, search
 from .review import review
 
 
@@ -131,6 +132,21 @@ def main(argv=None):
         prog="localrank", description="Audit local SEO signals on a single page."
     )
     sub = parser.add_subparsers(required=True, dest="command")
+    leads = sub.add_parser(
+        "leads", help="Find local businesses and export a CSV of draft outreach"
+    )
+    leads.add_argument("--industry", choices=INDUSTRIES, default="Dentist")
+    leads.add_argument("--city", help="City and region")
+    leads.add_argument(
+        "--radius", type=int, choices=(3, 7, 15), default=7, help="Radius in km"
+    )
+    leads.add_argument("--limit", type=int, choices=(3, 5, 10), default=3)
+    leads.add_argument(
+        "--demo", action="store_true", help="Use three fictional Portland bakeries"
+    )
+    leads.add_argument("--model", help="Use a model to prioritize findings")
+    leads.add_argument("--proxy-dns", action="store_true")
+    leads.add_argument("-o", "--output", type=Path, help="Write a new UTF-8 CSV")
     web = sub.add_parser("serve", help="Start a local web app on 127.0.0.1")
     web.add_argument("--port", type=int, default=8765)
     web.add_argument("--model", help="Enable an optional model, including mlx:REPO")
@@ -200,6 +216,42 @@ def main(argv=None):
     if args.output and args.output.exists():
         parser.exit(1, "Output file already exists. Choose a new path.\n")
     try:
+        if args.command == "leads":
+            if not args.demo and not args.city:
+                parser.error("Provide --city or --demo.")
+            result = {}
+
+            def collect(**event):
+                if event.get("error"):
+                    raise ValueError(event["error"])
+                if event["stage"] == "done":
+                    result.update(event)
+
+            search(
+                {
+                    "city": args.city or "Portland",
+                    "industry": args.industry,
+                    "limit": args.limit,
+                    "radius": args.radius,
+                    "demo": args.demo,
+                    "ai": bool(args.model),
+                },
+                args.model,
+                args.proxy_dns,
+                collect,
+            )
+            if not result["rows"]:
+                print(
+                    "No results. Try a wider radius or another city.", file=sys.stderr
+                )
+            if args.output:
+                with args.output.open(
+                    "x", encoding="utf-8-sig", newline=""
+                ) as output_file:
+                    output_file.write(csv_text(result["rows"]))
+            else:
+                sys.stdout.write(csv_text(result["rows"]))
+            return 0
         if args.file:
             with args.file.open("rb") as f:
                 data = f.read(MAX_BYTES + 1)

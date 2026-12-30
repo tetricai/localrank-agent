@@ -1,6 +1,6 @@
 # LocalRank Agent
 
-Run a local SEO audit in your browser. Enter a business website and choose **more calls**, **store visits** or **search visibility**. Compare up to three competitor pages, check public Google listing details and turn 11 checks into up to three actions.
+Find businesses by industry and city, or run a local SEO audit in your browser. Enter a business website and choose **more calls**, **store visits** or **search visibility**. Compare up to three competitor pages, check public Google listing details and turn 11 checks into up to three actions.
 
 ![LocalRank web app with a website form, business goal selector and bakery sample](examples/web-app.png)
 
@@ -24,6 +24,30 @@ Open [127.0.0.1:8765](http://127.0.0.1:8765/) and select **Try sample audit**. T
 For your own site, enter a public page, optionally specify the target city and select **Run audit**. The progress panel follows server events. Open **View run details** to see the completed steps. Download HTML, Markdown or JSON before starting another audit. The HTML report also offers printing and PDF export.
 
 The app binds to the loopback interface and runs one audit at a time. It keeps no audit history on disk. Use trusted URLs on your own machine. Do not expose the server through a tunnel or a public reverse proxy. The web app inherits the URL restrictions described below, including the optional `--proxy-dns` flag.
+
+## Find local leads
+
+Open [Lead finder](http://127.0.0.1:8765/leads) in the running app. Choose one of 20 industries and enter a city with its state or country. Select a 3, 7 or 15 km radius and a limit of 3, 5 or 10 businesses. **Try bakery sample** uses three fictional businesses without a directory request.
+
+![Lead finder with fictional bakery results, a ranked checklist and an editable outreach draft](examples/lead-finder.png)
+
+1. [Photon](https://photon.komoot.io/) resolves the city. Check the returned location for ambiguous names. An [Overpass](https://overpass-api.de/) query looks for matching businesses with a website near that point. Results may include nearby towns, omit businesses or contain outdated URLs. They are a sample, not a comprehensive directory.
+2. LocalRank removes duplicate website hosts and reads one public page per business. **Opportunity** is 100 minus the page score. A larger number means more checklist points were missed. It does not measure revenue or buying intent. A failed or unreadable page has no score or draft.
+3. The optional model selects a failed check by ID. It receives issue names and IDs only. Without a model, the highest-weight missed check is used. A template combines the business name, website, city and finding with a specific offer. Pages with all checks passed get no draft.
+4. Review the map entry and website. Edit the subject and message, replace the signature and choose **Export CSV** before leaving the page. Nothing is sent. No email addresses are collected.
+
+### Export from the terminal
+
+```sh
+localrank leads --demo -o sample.csv
+localrank leads --industry Dentist --city "Los Angeles, CA" --radius 7 --limit 3 -o dentists.csv
+```
+
+Add `--model` for AI prioritization or `--proxy-dns` if required by your VPN. The command refuses to overwrite existing files. CSV exports include source links and attribution. Values starting with spreadsheet formula characters are prefixed with an apostrophe.
+
+Live searches contact Photon with the city, Overpass with a category and coordinates, and the listed websites. Use the public services for small interactive searches. If the directory is busy, try later. Set `LOCALRANK_OVERPASS_URL` to your own HTTPS interpreter endpoint for a custom setup.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
 
 ## Compare websites
 
