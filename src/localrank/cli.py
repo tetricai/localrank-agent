@@ -102,7 +102,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="localrank", description="Audit local SEO signals on a single page."
     )
-    sub = parser.add_subparsers(required=True)
+    sub = parser.add_subparsers(required=True, dest="command")
+    web = sub.add_parser("serve", help="Start a local web app on 127.0.0.1")
+    web.add_argument("--port", type=int, default=8765)
+    web.add_argument("--model", help="Enable an optional model, including mlx:REPO")
+    web.add_argument(
+        "--proxy-dns",
+        action="store_true",
+        help="Allow HTTPS sites on a local fake-DNS proxy",
+    )
     audit = sub.add_parser("audit", help="Inspect a website or saved HTML file")
     source = audit.add_mutually_exclusive_group(required=True)
     source.add_argument("url", nargs="?", help="Public HTTP(S) page")
@@ -135,6 +143,16 @@ def main(argv=None):
         help="Allow HTTPS hostnames on a local 198.18.0.0/15 fake-DNS proxy",
     )
     args = parser.parse_args(argv)
+    if args.command == "serve":
+        from .web import serve
+
+        if not 1 <= args.port <= 65535:
+            parser.error("Choose a port from 1 to 65535.")
+        try:
+            serve(args.port, args.model, args.proxy_dns)
+        except OSError as exc:
+            parser.exit(1, f"Cannot start the web app: {exc}\n")
+        return 0
     if args.output and args.output.exists():
         parser.exit(1, "Output file already exists. Choose a new path.\n")
     try:

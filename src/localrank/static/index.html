@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LocalRank Agent · Website audit</title>
+<link rel="stylesheet" href="/app.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>LocalRank Agent</div>
+<div class="links"><button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3v.1"/></svg>How it works</button><span class="status"><i></i>Local session</span></div>
+</div></header>
+<main class="wrap" id="home">
+<div class="intro">
+<h1>Local SEO audit<span>.</span></h1>
+<p>Find what’s missing from a business page and get a plan for what to fix first.</p>
+</div>
+<div class="panel">
+<form id="audit">
+<fieldset id="controls">
+<div class="row"><label for="url">Website URL</label></div>
+<div class="input"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+<input id="url" type="text" maxlength="2048" inputmode="url" autocomplete="url" placeholder="https://yourbusiness.com" required></div>
+<div class="row"><label for="city">Target city <span>Optional</span></label></div>
+<div class="input"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+<input id="city" type="text" maxlength="100" placeholder="e.g. Portland" autocomplete="off"></div>
+<fieldset class="goals"><legend>Business goal</legend>
+<div class="options">
+<label><input type="radio" name="goal" value="calls" checked><svg viewBox="0 0 24 24"><path d="M4 3h4l2 5-2.4 2.5a15 15 0 0 0 6 6L16 14l5 2v4c-9 3-20-9-17-17Z"/></svg>More calls</label>
+<label><input type="radio" name="goal" value="visits"><svg viewBox="0 0 24 24"><path d="M4 12v9h16v-9M3 9l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM10 21v-6h4v6"/></svg>Store visits</label>
+<label><input type="radio" name="goal" value="visibility"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Visibility</label>
+</div>
+</fieldset>
+<div class="mode"><div><b>AI planning</b><small id="model">Checking model availability…</small></div>
+<label class="switch"><input aria-label="AI planning" type="checkbox" id="ai" disabled><span></span></label></div>
+<button id="start" class="primary" type="submit">Run audit <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+</fieldset>
+<p id="error" role="alert" hidden></p>
+</form>
+<aside id="side">
+<div class="map">
+<div class="point"><span></span><svg viewBox="0 0 56 68"><path d="M28 65C20 56 3 39 3 27a25 25 0 1 1 50 0c0 12-17 29-25 38Z"/><circle cx="28" cy="27" r="9"/></svg></div>
+</div>
+<div class="sample" id="sample">
+<div class="eyebrow">SAMPLE AUDIT</div>
+<h2>Juniper Bakery</h2>
+<p>Portland, OR · Fictional business</p>
+<button type="button" id="demo"><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></svg>Try sample audit</button>
+</div>
+<div class="sample" id="progress" hidden aria-live="polite">
+<div class="eyebrow" id="timer">AUDIT IN PROGRESS</div>
+<h2 id="target"></h2>
+<ol><li>Read the page</li><li>Check local SEO signals</li><li>Prioritize fixes</li><li>Build the report</li></ol>
+</div>
+</aside>
+</div>
+<div class="foot"><span>LocalRank Agent &nbsp; v0.3.0</span><span>One page per audit · No saved history</span></div>
+</main>
+<div id="results" hidden>
+<div class="wrap actions">
+<button id="back">← New audit</button>
+<div class="exports"><select id="format" aria-label="Report format"><option value="html">HTML report</option><option value="md">Markdown</option><option value="json">JSON data</option></select>
+<button id="save">Download <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button></div>
+</div>
+<details class="wrap" id="log"><summary id="summary"></summary><ol id="steps"></ol></details>
+<iframe sandbox="allow-scripts allow-modals" title="Full local SEO report" id="report"></iframe>
+</div>
+<dialog id="guide"><button id="close" aria-label="Close">×</button>
+<h2>How it works</h2>
+<p>Enter a public business page or try the bakery sample. The agent reads the initial HTML of one page. It does not run the site’s scripts.</p>
+<p>Eleven checks cover business details, content and technical setup. The score measures evidence on the page, not search rankings.</p>
+<p>Choose a goal to get up to three actions. AI can rank issues and draft copy. Review suggestions before publishing. No changes are made to the site.</p>
+<p>Use the report filters to inspect evidence. Download a copy before leaving, or use Print / Save PDF inside the report.</p>
+</dialog>
+</body></html>
