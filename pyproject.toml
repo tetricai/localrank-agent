@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "localrank-agent"
+version = "0.1.0"
+description = "Evidence-based local SEO audits with optional AI content review"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["beautifulsoup4>=4.12,<5", "requests>=2.32,<3"]
+
+[project.scripts]
+localrank = "localrank.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
